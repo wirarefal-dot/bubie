@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday ❤️</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#1a1a2e;
+    color:white;
+    margin:0;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    text-align:center;
+}
+
+.opening-screen,.container{
+    max-width:600px;
+    padding:20px;
+    z-index:5;
+}
+
+h1{color:#ffacc7}
+
+input{
+    padding:12px;
+    width:70%;
+    border-radius:5px;
+    border:none;
+    margin-bottom:15px;
+}
+
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:5px;
+    background:#e94560;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.2s;
+}
+button:hover{transform:scale(1.05);background:#ff6b81}
+
+.shake{animation:shake .4s}
+@keyframes shake{
+    0%{transform:translateX(0)}
+    25%{transform:translateX(-5px)}
+    50%{transform:translateX(5px)}
+    75%{transform:translateX(-5px)}
+    100%{transform:translateX(0)}
+}
+
+#messageContainer{
+    background:rgba(255,255,255,.1);
+    padding:20px;
+    border-radius:10px;
+    margin-top:20px;
+    text-align:left;
+}
+.message{color:#ffd1d1;margin-bottom:10px}
+
+/* LOVE RAIN */
+.love-effect span{
+    position:absolute;
+    top:-50px;
+    font-size:24px;
+    animation:fall linear infinite;
+}
+@keyframes fall{to{transform:translateY(120vh)}}
+
+/* FULLSCREEN VIDEO */
+#videoOverlay{
+    position:fixed;
+    inset:0;
+    background:black;
+    display:none;
+    z-index:999;
+}
+
+.video-box,
+.video-box video{
+    width:100%;
+    height:100%;
+}
+
+.video-box video{
+    object-fit:cover;
+}
+
+/* HIDE ALL VIDEO UI */
+video::-webkit-media-controls,
+video::-webkit-media-controls-panel,
+video::-webkit-media-controls-play-button,
+video::-webkit-media-controls-start-playback-button{
+    display:none !important;
+    -webkit-appearance:none;
+}
+
+/* TEXT AFTER VIDEO */
+#loveText{
+    position:absolute;
+    bottom:40px;
+    width:100%;
+    text-align:center;
+    font-size:2rem;
+    color:#ffb6c1;
+    opacity:0;
+    transition:opacity 2s;
+    z-index:1000;
+}
+
+/* HEART EXPLOSION */
+@keyframes explode{
+    to{
+        transform:translateY(-120vh) scale(1.5);
+        opacity:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="love-effect"></div>
+
+<div class="opening-screen" id="openingScreen">
+    <h1>Enter Your Name</h1>
+    <input id="crushName" placeholder="Type name here...">
+    <br>
+    <button id="startButton">Start</button>
+</div>
+
+<div class="container" id="mainContent" style="display:none">
+    <h1>Happy Birthday, <span id="displayName"></span> 💖</h1>
+    <div id="messageContainer"></div>
+    <br>
+    <button id="nextPageButton">Surprise</button>
+</div>
+
+<!-- FULLSCREEN VIDEO -->
+<div id="videoOverlay">
+    <div class="video-box">
+        <video id="surpriseVideo" autoplay muted playsinline loop>
+            <source src="v.mp4" type="video/mp4">
+        </video>
+        <h2 id="loveText">I Love You ❤️</h2>
+    </div>
+</div>
+
+<!-- MUSIC -->
+<audio id="bgMusic" loop>
+    <source src="m.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const openingScreen=document.getElementById("openingScreen");
+const mainContent=document.getElementById("mainContent");
+const crushName=document.getElementById("crushName");
+const startButton=document.getElementById("startButton");
+const displayName=document.getElementById("displayName");
+const messageContainer=document.getElementById("messageContainer");
+const nextPageButton=document.getElementById("nextPageButton");
+const loveEffect=document.querySelector(".love-effect");
+
+const messages=[
+ "Happy Birthday 💕",
+ "Stay with me, don’t leave.",
+ "You are my favorite place.",
+ "No matter what happens, stay here.",
+ "I choose you. Always."
+];
+let index=0;
+
+function typing(){
+ if(index>=messages.length)return;
+ const p=document.createElement("p");
+ p.className="message";
+ messageContainer.appendChild(p);
+ let i=0;
+ const t=setInterval(()=>{
+   p.textContent+=messages[index][i++];
+   if(i>=messages[index].length){
+     clearInterval(t);
+     index++;
+     setTimeout(typing,800);
+   }
+ },50);
+}
+
+startButton.onclick=()=>{
+ if(!crushName.value.trim()){
+   startButton.classList.add("shake");
+   setTimeout(()=>startButton.classList.remove("shake"),400);
+   return;
+ }
+ displayName.textContent=crushName.value;
+ openingScreen.style.display="none";
+ mainContent.style.display="block";
+ typing();
+};
+
+/* LOVE RAIN */
+setInterval(()=>{
+ const s=document.createElement("span");
+ s.textContent="💖";
+ s.style.left=Math.random()*100+"vw";
+ s.style.animationDuration=Math.random()*3+3+"s";
+ loveEffect.appendChild(s);
+ setTimeout(()=>s.remove(),6000);
+},300);
+
+/* HEART EXPLOSION */
+function heartExplosion(){
+ for(let i=0;i<40;i++){
+  const h=document.createElement("span");
+  h.textContent="💖";
+  h.style.position="fixed";
+  h.style.left=Math.random()*100+"vw";
+  h.style.top="100vh";
+  h.style.fontSize="30px";
+  h.style.animation="explode 2s ease-out forwards";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),2000);
+ }
+}
+
+/* FADE MUSIC */
+function fadeInMusic(a){
+ a.volume=0;
+ a.play();
+ const f=setInterval(()=>{
+  if(a.volume<0.5)a.volume+=0.05;
+  else clearInterval(f);
+ },200);
+}
+
+/* SURPRISE */
+nextPageButton.onclick=()=>{
+ const overlay=document.getElementById("videoOverlay");
+ const video=document.getElementById("surpriseVideo");
+ const music=document.getElementById("bgMusic");
+ const text=document.getElementById("loveText");
+
+ overlay.style.display="block";
+ video.muted=false;
+ video.play();
+ heartExplosion();
+ fadeInMusic(music);
+
+ // FORCE FULLSCREEN (clean)
+ if(video.requestFullscreen) video.requestFullscreen();
+ else if(video.webkitRequestFullscreen) video.webkitRequestFullscreen();
+
+ video.onended=()=>{ text.style.opacity=1 };
+};
+</script>
+
+</body>
+</html>
